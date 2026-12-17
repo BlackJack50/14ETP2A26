@@ -11,6 +11,5 @@
             <local:HomeView />
         </DataTemplate>
     </UserControl.Resources>-->
-    <Grid>
-    </Grid>
+    <TextBlock Text="{Binding WelcomeMessage}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="24"/>
 </UserControl>

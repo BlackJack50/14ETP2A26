@@ -6,6 +6,8 @@
              xmlns:local="clr-namespace:Taxiturne.View"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
+    <TabControl Margin="8,4,16,12">
+        <TabItem Header="Affectation">
     <Grid>
 
         <Grid.ColumnDefinitions>
@@ -39,7 +41,8 @@
                 <DataTemplate>
                     <Border Padding="10" Margin="0,5,0,5" CornerRadius="6" Background="#F3F4F6">
                         <StackPanel>
-                            <TextBlock Text="{Binding Client.Nom, StringFormat='Client: {0}'}" FontSize="13"/>
+                            <TextBlock Text="{Binding Client.Nom, StringFormat='Client : {0}'}" FontSize="13"/>
+                            <TextBlock Text="{Binding AdresseDepart, StringFormat='Départ : {0}'}" FontSize="13"/>
                             <TextBlock Text="{Binding AdresseDestination, StringFormat='Destination: {0}'}" FontSize="13" Opacity="0.7"/>
                             <TextBlock Text="{Binding DateHeurePriseEnCharge, StringFormat='Date de prise en charge: {0}'}" FontSize="13" Opacity="0.7"/>
                             <TextBlock Text="{Binding CategorieDemandee.Nom, StringFormat='Catégorie demandée: {0}'}" FontSize="13" Opacity="0.7"/>
@@ -97,4 +100,9 @@
             </Button.Resources>
         </Button>
     </Grid>
+        </TabItem>
+        <TabItem Header="Suivi et facturation">
+            <local:SuiviView DataContext="{Binding Suivi}" />
+        </TabItem>
+    </TabControl>
 </UserControl>

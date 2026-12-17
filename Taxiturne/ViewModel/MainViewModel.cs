@@ -40,7 +40,11 @@ namespace Taxiturne.ViewModel
             NavigateToConnectUserViewCommand = new RelayCommand(() => NavigationService.NavigateTo<ConnectUserViewModel>());
             NavigateToHomeViewCommand = new RelayCommand(() =>
             {
-                if (UserSessionService.IsUserConnected)
+                if (UserSessionService.ConnectedUser?.Role == "Administrateur")
+                {
+                    NavigationService.NavigateTo<HomeViewModel>();
+                }
+                else if (UserSessionService.IsUserConnected)
                 {
                     NavigationService.NavigateTo<RepartiteurViewModel>();
                 }

@@ -47,6 +47,8 @@ namespace Taxiturne
             services.AddSingleton<HomeViewModel>();
             services.AddSingleton<ConnectUserViewModel>();
             services.AddSingleton<RepartiteurViewModel>();
+            services.AddSingleton<SuiviViewModel>();
+            services.AddSingleton<IFichierCompteur, FichierCompteur>();
             services.AddSingleton<IAffectationSessionFactory, AffectationSessionFactory>();
             services.AddSingleton<IAuthentificationService, AuthentificationService>();
 
