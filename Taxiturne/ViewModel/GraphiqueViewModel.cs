@@ -27,7 +27,7 @@ public sealed class GraphiqueViewModel : BaseViewModel
     {
         _mesures.Add((facture.Duree, facture.Total));
         Duree = Math.Max(1, facture.Duree);
-        Maximum = Math.Max(Maximum, Math.Ceiling(facture.Total));
+        Maximum = Math.Max(1, Math.Max(Maximum, Math.Ceiling(facture.Total)));
         Points = new PointCollection(_mesures.Select(m => new Point(
             400.0 * m.Duree / Duree, 100 - 100 * (double)(m.Montant / Maximum))));
         OnPropertyChanged(string.Empty);

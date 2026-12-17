@@ -78,6 +78,18 @@ namespace Taxiturne.ViewModel
                 ? "Bienvenue chère personne inconnue!"
                 : $"Bienvenue {ConnectedUser.Prenom} ({ConnectedUser.Role})!";
 
+        private int _onglet;
+
+        public int Onglet
+        {
+            get => _onglet;
+            set
+            {
+                _onglet = value;
+                OnPropertyChanged();
+            }
+        }
+
         public SuiviViewModel Suivi { get; }
 
         public ICommand AttribuerCommand { get; }
@@ -120,6 +132,7 @@ namespace Taxiturne.ViewModel
             {
                 Suivi.Recharger(SelectedCourse.Id);
                 RafraichirListes();
+                Onglet = 1;
             }
         }
 

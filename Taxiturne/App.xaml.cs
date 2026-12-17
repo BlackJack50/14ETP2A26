@@ -21,7 +21,7 @@ namespace Taxiturne
         {
             IServiceCollection services = new ServiceCollection();
 
-            var chemins = Chemins.Charger();
+            var chemins = ChargerConfiguration();
             var journal = new Journal(chemins.Journal);
             services.AddSingleton<IJournal>(journal);
             DispatcherUnhandledException += (_, erreur) =>
@@ -77,16 +77,52 @@ namespace Taxiturne
             _serviceProvider = services.BuildServiceProvider();
         }
 
+        private static Chemins ChargerConfiguration()
+        {
+            try
+            {
+                return Chemins.Charger();
+            }
+            catch (Exception erreur)
+            {
+                var dossier = Path.Combine(Environment.GetFolderPath(
+                    Environment.SpecialFolder.ApplicationData), "Taxiturne");
+                Directory.CreateDirectory(dossier);
+                var journal = Path.Combine(dossier, "Taxiturne.log");
+                new Journal(journal).Erreur(erreur);
+                MessageBox.Show("Configuration inaccessible. Taxiturne utilisera les chemins par défaut.",
+                    "Taxiturne", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return new Chemins(Path.Combine(dossier, "Taxiturne.db"), journal);
+            }
+        }
+
         protected override void OnStartup(StartupEventArgs e)
         {
             var contextFactory = _serviceProvider
                 .GetRequiredService<IDbContextFactory<ApplicationDbContext>>();
 
-            using (var context = contextFactory.CreateDbContext())
+            while (true)
             {
-                context.Database.EnsureCreated();
-                MiseANiveau.Appliquer(context);
-                context.SeedData();
+                try
+                {
+                    using var context = contextFactory.CreateDbContext();
+                    context.Database.EnsureCreated();
+                    MiseANiveau.Appliquer(context);
+                    context.SeedData();
+                    break;
+                }
+                catch (Exception erreur)
+                {
+                    _serviceProvider.GetRequiredService<IJournal>().Erreur(erreur);
+                    var choix = MessageBox.Show(
+                        "Impossible d’ouvrir la base. Vérifiez son accès puis cliquez sur OK pour réessayer.",
+                        "Taxiturne", MessageBoxButton.OKCancel, MessageBoxImage.Warning);
+                    if (choix == MessageBoxResult.Cancel)
+                    {
+                        Shutdown();
+                        return;
+                    }
+                }
             }
 
             var mainWindow = _serviceProvider

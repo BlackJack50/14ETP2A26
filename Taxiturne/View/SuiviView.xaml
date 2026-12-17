@@ -51,6 +51,8 @@
                     <Run Text=" → "/>
                     <Run Text="{Binding Selection.AdresseDestination, Mode=OneWay}"/>
                 </TextBlock>
+                <TextBlock Text="Utilisez l’onglet Affectation pour choisir un chauffeur."
+                           Margin="0,0,0,10" Visibility="{Binding Demande, Converter={StaticResource Afficher}}"/>
                 <WrapPanel>
                     <Button Command="{Binding Partir}" Content="Partir vers le client" Margin="0,0,8,8"
                             Visibility="{Binding PeutPartir, Converter={StaticResource Afficher}}"/>

@@ -14,6 +14,7 @@ namespace Taxiturne.ViewModel
         private readonly INavigationService _navigationService;
         private readonly IUserSessionService _userSessionService;
 
+        private readonly IJournal _journal;
         private string _username = string.Empty;
 
         public string Username
@@ -30,18 +31,19 @@ namespace Taxiturne.ViewModel
             }
         }
 
-        private const string Password = "Password";
+        private const string ChampSecret = "Password";
 
         public ICommand ConnectCommand { get; }
 
         public ConnectUserViewModel(
             IAuthentificationService authentificationService,
             INavigationService navigationService,
-            IUserSessionService userSessionService)
+            IUserSessionService userSessionService, IJournal journal)
         {
             _authentificationService = authentificationService;
             _navigationService = navigationService;
             _userSessionService = userSessionService;
+            _journal = journal;
 
             ConnectCommand = new RelayCommand(
                 Connect,
@@ -53,7 +55,7 @@ namespace Taxiturne.ViewModel
             if (parameter is not PasswordBox passwordBox)
             {
                 AddError(
-                    nameof(Password),
+                    ChampSecret,
                     "Le mot de passe est requis.");
 
                 OnPropertyChanged(nameof(ErrorMessages));
@@ -64,10 +66,11 @@ namespace Taxiturne.ViewModel
             passwordBox.Clear();
 
             ValidateProperty(nameof(Username), Username);
-            ValidateProperty(nameof(Password), saisie);
+            ValidateProperty(ChampSecret, saisie);
 
             if (HasErrors)
             {
+                _journal.Avertir("Tentative de connexion échouée.");
                 return;
             }
 
@@ -78,7 +81,7 @@ namespace Taxiturne.ViewModel
             if (user == null)
             {
                 AddError(
-                    nameof(Password),
+                    ChampSecret,
                     "Utilisateur ou mot de passe invalide.");
 
                 OnPropertyChanged(nameof(ErrorMessages));
@@ -125,7 +128,7 @@ namespace Taxiturne.ViewModel
                     }
                     break;
 
-                case nameof(Password):
+                case ChampSecret:
                     if (string.IsNullOrWhiteSpace(value))
                     {
                         AddError(

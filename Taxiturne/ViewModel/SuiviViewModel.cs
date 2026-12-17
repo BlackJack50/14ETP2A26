@@ -59,10 +59,12 @@ public sealed class SuiviViewModel : BaseViewModel
     }
 
     public bool Libre => _arret == null;
+    public bool Demande => Selection?.Statut == Demandee;
     public bool PeutPartir => Libre && Selection?.Statut == Affectee;
     public bool PeutAnnuler => Libre && Selection != null && Transitions.Permise(Selection.Statut, Annulee);
     public bool PeutDemarrer => Libre && Selection?.Statut == EnRouteVersClient;
-    public bool PeutTerminer => Selection?.Statut is ClientABord or ArretEnCours;
+    public bool PeutTerminer => _arret?.IsCancellationRequested != true &&
+        Selection?.Statut is ClientABord or ArretEnCours;
     public bool PeutEncaisser => Libre && Selection?.Statut == Terminee;
     public bool AfficheFacture => Selection?.Statut is Terminee or Payee;
     public bool AfficheGraphique => Selection != null && Selection.Id == Graphique.CourseId && _mesure != null;
@@ -90,6 +92,7 @@ public sealed class SuiviViewModel : BaseViewModel
         }
         catch (Exception erreur)
         {
+            Recharger();
             Signaler(erreur);
         }
     }
@@ -97,7 +100,10 @@ public sealed class SuiviViewModel : BaseViewModel
     private void Finir()
     {
         if (_arret != null)
+        {
             _arret.Cancel();
+            Notifier();
+        }
         else
             Executer(_service.Terminer);
     }
