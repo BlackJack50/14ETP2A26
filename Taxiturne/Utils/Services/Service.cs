@@ -7,8 +7,8 @@ namespace Taxiturne.Utils.Services
 {
     public class Service : IUserSessionService
     {
-        private User _connectedUser;
-        public User ConnectedUser
+        private User? _connectedUser;
+        public User? ConnectedUser
         {
             get => _connectedUser;
             set
@@ -29,9 +29,9 @@ namespace Taxiturne.Utils.Services
             get => _connectedUser == null;
         }
 
-        public event PropertyChangedEventHandler PropertyChanged;
+        public event PropertyChangedEventHandler? PropertyChanged;
 
-        protected void OnPropertyChanged([CallerMemberName] string propertyName = null)
+        protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }

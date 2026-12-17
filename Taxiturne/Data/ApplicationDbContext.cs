@@ -1,3 +1,4 @@
+using Taxiturne.Services;
 
 using Microsoft.EntityFrameworkCore;
 using Taxiturne.Data;
@@ -20,6 +21,13 @@ public class ApplicationDbContext : DbContext
 
     public void SeedData()
     {
+        foreach (var user in Users)
+        {
+            if (!user.Password.StartsWith(MotDePasse.Prefixe, StringComparison.Ordinal))
+                user.Password = MotDePasse.Hacher(user.Password);
+        }
+        SaveChanges();
+
         if (!Users.Any())
         {
             Users.AddRange(
@@ -28,7 +36,7 @@ public class ApplicationDbContext : DbContext
                     Prenom = "Hélène",
                     Nom = "Sarrazin",
                     Username = "hsarrazin",
-                    Password = "password123",
+                    Password = "pbkdf2-v1:7G8SUsECmNTG1Ns+j7kQK7lzyMdqCEys+xqwDGALblw8H9s+/xFaH1dciEt0GQe2",
                     Role = "Administrateur"
                 },
                 new User
@@ -36,7 +44,7 @@ public class ApplicationDbContext : DbContext
                     Prenom = "Marc",
                     Nom = "Tremblay",
                     Username = "mtremblay",
-                    Password = "password123",
+                    Password = "pbkdf2-v1:mOx7F/al0T+kNCBHvFLnvWeV7r1UkGRczmrWSQiOiFuJmsyRYbFWRKB1QmNdKqqh",
                     Role = "Repartiteur"
                 }
             );

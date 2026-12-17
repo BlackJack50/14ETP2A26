@@ -8,9 +8,12 @@ namespace Taxiturne.Services
     {
         private readonly IUserDAL _userDAL;
 
-        public AuthentificationService(IUserDAL userDAL)
+        private readonly IJournal? _journal;
+
+        public AuthentificationService(IUserDAL userDAL, IJournal? journal = null)
         {
             _userDAL = userDAL;
+            _journal = journal;
         }
 
         public User? Authentifier(
@@ -19,22 +22,28 @@ namespace Taxiturne.Services
         {
             if (string.IsNullOrWhiteSpace(username))
             {
-                return null;
+                return Refuser();
             }
 
             if (username.Length < 2)
             {
-                return null;
+                return Refuser();
             }
 
             if (string.IsNullOrWhiteSpace(password))
             {
-                return null;
+                return Refuser();
             }
 
             return _userDAL.FindByUsernameAndPassword(
                 username,
-                password);
+                password) ?? Refuser();
+        }
+
+        private User? Refuser()
+        {
+            _journal?.Avertir("Tentative de connexion échouée.");
+            return null;
         }
     }
 }

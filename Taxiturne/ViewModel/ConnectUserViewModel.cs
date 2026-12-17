@@ -30,21 +30,7 @@ namespace Taxiturne.ViewModel
             }
         }
 
-        private string _password = string.Empty;
-
-        public string Password
-        {
-            get => _password;
-            set
-            {
-                if (_password != value)
-                {
-                    _password = value;
-                    OnPropertyChanged(nameof(Password));
-                    ValidateProperty(nameof(Password), value);
-                }
-            }
-        }
+        private const string Password = "Password";
 
         public ICommand ConnectCommand { get; }
 
@@ -62,7 +48,7 @@ namespace Taxiturne.ViewModel
                 CanConnect);
         }
 
-        private void Connect(object parameter)
+        private void Connect(object? parameter)
         {
             if (parameter is not PasswordBox passwordBox)
             {
@@ -74,10 +60,11 @@ namespace Taxiturne.ViewModel
                 return;
             }
 
-            Password = passwordBox.Password;
+            var saisie = passwordBox.Password;
+            passwordBox.Clear();
 
             ValidateProperty(nameof(Username), Username);
-            ValidateProperty(nameof(Password), Password);
+            ValidateProperty(nameof(Password), saisie);
 
             if (HasErrors)
             {
@@ -86,7 +73,7 @@ namespace Taxiturne.ViewModel
 
             var user = _authentificationService.Authentifier(
                 Username,
-                Password);
+                saisie);
 
             if (user == null)
             {

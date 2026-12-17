@@ -24,6 +24,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="App.config" LogicalName="Taxiturne.App.config" />
     <Resource Include="Resources\taxiturne.png" />
   </ItemGroup>
 

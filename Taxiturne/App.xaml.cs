@@ -20,18 +20,22 @@ namespace Taxiturne
         {
             IServiceCollection services = new ServiceCollection();
 
-            string dossier = Path.Combine(
-                Environment.GetFolderPath(
-                    Environment.SpecialFolder.ApplicationData),
-                "Taxiturne");
-
-            Directory.CreateDirectory(dossier);
-
-            string dbPath = Path.Combine(dossier, "Taxiturne.db");
-
+            var chemins = Chemins.Charger();
+            var journal = new Journal(chemins.Journal);
+            services.AddSingleton<IJournal>(journal);
+            DispatcherUnhandledException += (_, erreur) =>
+            {
+                journal.Erreur(erreur.Exception);
+                erreur.Handled = true;
+                MessageBox.Show("Opération impossible. Vérifiez les données et réessayez.",
+                    "Taxiturne", MessageBoxButton.OK, MessageBoxImage.Warning);
+            };
+            var connexion = new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder
+            {
+                DataSource = chemins.Base
+            };
             services.AddDbContextFactory<ApplicationDbContext>(
-                options => options.UseSqlite(
-                    $"Data Source={dbPath}"));
+                options => options.UseSqlite(connexion.ToString()));
 
             services.AddSingleton<MainWindow>(provider => new MainWindow
             {

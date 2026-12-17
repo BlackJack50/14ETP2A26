@@ -19,13 +19,13 @@ namespace Taxiturne.Tests
         }
 
         [Theory]
-        [InlineData(null, "password123")]
-        [InlineData("", "password123")]
-        [InlineData("   ", "password123")]
+        [InlineData(null, "simulation")]
+        [InlineData("", "simulation")]
+        [InlineData("   ", "simulation")]
         [InlineData("mtremblay", null)]
         [InlineData("mtremblay", "")]
         [InlineData("mtremblay", "   ")]
-        [InlineData("m", "password123")]
+        [InlineData("m", "simulation")]
         public void Authentifier_ChampsInvalides_RefuseSansConsulterDAL(
             string? username,
             string? password)
@@ -51,19 +51,18 @@ namespace Taxiturne.Tests
                 Prenom = "Marc",
                 Nom = "Tremblay",
                 Username = "mtremblay",
-                Password = "password123",
                 Role = "Repartiteur"
             };
 
             _userDAL.Setup(d =>
                     d.FindByUsernameAndPassword(
                         "mtremblay",
-                        "password123"))
+                        "simulation"))
                 .Returns(utilisateur);
 
             var resultat = _service.Authentifier(
                 "mtremblay",
-                "password123");
+                "simulation");
 
             Assert.NotNull(resultat);
             Assert.Same(utilisateur, resultat);
@@ -72,13 +71,13 @@ namespace Taxiturne.Tests
             _userDAL.Verify(
                 d => d.FindByUsernameAndPassword(
                     "mtremblay",
-                    "password123"),
+                    "simulation"),
                 Times.Once);
         }
 
         [Theory]
         [InlineData("mtremblay", "mauvaisMotDePasse")]
-        [InlineData("utilisateurInconnu", "password123")]
+        [InlineData("utilisateurInconnu", "simulation")]
         [InlineData("inconnu", "mauvaisMotDePasse")]
         public void Authentifier_IdentifiantsInvalides_RetourneNull(
             string username,
