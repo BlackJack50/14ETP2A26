@@ -1,0 +1,66 @@
+name: Taxiturne
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['TP3-V*']
+
+permissions:
+  contents: read
+
+jobs:
+  verification:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - run: dotnet build Taxiturne.sln -c Release
+      - run: dotnet test Taxiturne.sln -c Release --no-build --collect:"XPlat Code Coverage" --results-directory TestResults
+      - name: Couverture des lignes
+        shell: pwsh
+        run: |
+          $report = Get-ChildItem TestResults -Recurse -Filter coverage.cobertura.xml | Select-Object -First 1
+          if (!$report) { throw "Rapport de couverture introuvable" }
+          [xml]$xml = Get-Content $report.FullName -Raw
+          $coverage = [double]$xml.coverage.'line-rate'
+          "Couverture totale de Taxiturne : {0:P2}" -f $coverage >> $env:GITHUB_STEP_SUMMARY
+          $lines = $xml.SelectNodes('//class[contains(@name,"Taxiturne.Services.") or contains(@name,"Taxiturne.Model.")]/lines/line')
+          if ($lines.Count) {
+            $covered = @($lines | Where-Object { [int]$_.hits -gt 0 }).Count
+            "Services et modèle : {0:P2}" -f ($covered / $lines.Count) >> $env:GITHUB_STEP_SUMMARY
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: couverture
+          path: TestResults/**/coverage.cobertura.xml
+      - name: Publier pour Windows x64
+        run: dotnet publish Taxiturne/Taxiturne.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -o dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Taxiturne-win-x64
+          path: dist/Taxiturne.exe
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/TP3-V')
+    needs: verification
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Taxiturne-win-x64
+      - name: Créer ou actualiser la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" Taxiturne.exe --clobber
+          else
+            gh release create "$TAG" Taxiturne.exe --verify-tag --generate-notes
+          fi
