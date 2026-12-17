@@ -28,6 +28,9 @@ namespace Taxiturne.Model
 
         public bool FauteuilRoulant { get; set; }
 
+        public List<EtatDate> Historique { get; set; } = [];
+
+        [System.ComponentModel.DataAnnotations.ConcurrencyCheck]
         public StatutCourse Statut { get; set; }
 
         public int? ChauffeurId { get; set; }

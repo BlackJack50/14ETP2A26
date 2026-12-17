@@ -2,6 +2,7 @@
 using System.Windows;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Taxiturne.Data;
 using Taxiturne.Model.DAL;
 using Taxiturne.Model.Interfaces;
 using Taxiturne.Services;
@@ -54,6 +55,7 @@ namespace Taxiturne
             services.AddSingleton<ICourseDAL, CourseDAL>();
             services.AddSingleton<IChauffeurDAL, ChauffeurDAL>();
 
+            services.AddSingleton<ISuiviService, SuiviService>();
             services.AddSingleton<IRepartitionService, RepartitionService>();
 
             services.AddSingleton<INavigationService, NavigationService>();
@@ -81,6 +83,7 @@ namespace Taxiturne
             using (var context = contextFactory.CreateDbContext())
             {
                 context.Database.EnsureCreated();
+                MiseANiveau.Appliquer(context);
                 context.SeedData();
             }
 

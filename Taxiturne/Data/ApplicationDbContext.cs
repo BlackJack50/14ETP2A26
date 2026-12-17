@@ -19,6 +19,25 @@ public class ApplicationDbContext : DbContext
     public DbSet<Client> Clients { get; set; }
     public DbSet<Course> Courses { get; set; }
 
+    public DbSet<EtatDate> Etats { get; set; }
+
+    public override int SaveChanges()
+    {
+        foreach (var entree in ChangeTracker.Entries<Course>())
+        {
+            if (entree.State == EntityState.Added)
+                entree.Entity.Historique.Add(new EtatDate { Statut = entree.Entity.Statut });
+            if (entree.State != EntityState.Modified)
+                continue;
+
+            var statut = entree.Property(c => c.Statut);
+            if (statut.OriginalValue is StatutCourse.Payee or StatutCourse.Annulee ||
+                (statut.IsModified && !Transitions.Permise(statut.OriginalValue, statut.CurrentValue)))
+                throw new InvalidOperationException("Modification de course refusée.");
+        }
+        return base.SaveChanges();
+    }
+
     public void SeedData()
     {
         foreach (var user in Users)

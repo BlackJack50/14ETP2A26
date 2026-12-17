@@ -26,12 +26,17 @@ namespace Taxiturne.Model.DAL
                 .ToList();
         }
 
-        public void MettreAJour(Course course)
+        public IReadOnlyList<Course> ObtenirSuivi()
         {
             using var context = _contextFactory.CreateDbContext();
-
-            context.Courses.Update(course);
-            context.SaveChanges();
+            return context.Courses.AsNoTracking()
+                .Include(c => c.Client)
+                .Include(c => c.Chauffeur)
+                .Include(c => c.CategorieDemandee)
+                .Include(c => c.Historique.OrderBy(h => h.Id))
+                .OrderBy(c => c.Statut == StatutCourse.Annulee || c.Statut == StatutCourse.Payee)
+                .ThenBy(c => c.DateHeurePriseEnCharge)
+                .ToList();
         }
     }
 }

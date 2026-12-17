@@ -9,3 +9,7 @@ Application Windows WPF de répartition de taxis. Préserver la connexion et l'a
 - Sous Windows avec le SDK .NET 9, lancer `dotnet build Taxiturne.sln -c Release` puis `dotnet test Taxiturne.sln -c Release --collect:"XPlat Code Coverage"`.
 - Dans Taxiturne.Tests, tester chaque service avec xUnit et isoler les dépendances via Moq. Aucune base de test. Viser 80 % de couverture métier.
 - Ne jamais exposer de secrets. Une branche par fonctionnalité. Documenter les choix dans docs/JOURNAL_IA.md et faire relire et approuver chaque PR par un autre membre.
+
+## Suivi
+
+Utiliser Transitions pour autoriser les actions et changer l'état. Charger la course à nouveau dans la session puis enregistrer l'historique, l'état et la disponibilité en un SaveChanges. La mise à niveau SQLite doit aussi fonctionner sur une base du TP2.

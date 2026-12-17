@@ -8,10 +8,13 @@ namespace Taxiturne.Services
     {
         private readonly IAffectationSessionFactory _sessionFactory;
 
+        private readonly IJournal? _journal;
+
         public RepartitionService(
-            IAffectationSessionFactory sessionFactory)
+            IAffectationSessionFactory sessionFactory, IJournal? journal = null)
         {
             _sessionFactory = sessionFactory;
+            _journal = journal;
         }
 
         public IReadOnlyList<string> ValiderConformite(
@@ -113,10 +116,11 @@ namespace Taxiturne.Services
             }
 
             course.ChauffeurId = chauffeur.Id;
-            course.Statut = StatutCourse.Affectee;
+            Transitions.Appliquer(course, StatutCourse.Affectee);
             chauffeur.EstDisponible = false;
 
             session.Sauvegarder();
+            _journal?.Info($"Course {course.Id} → {course.Statut}");
 
             return erreurs;
         }

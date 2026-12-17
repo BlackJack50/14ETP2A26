@@ -12,6 +12,7 @@ namespace Taxiturne.Model
 
         public Vehicule Vehicule { get; set; } = null!;
 
+        [System.ComponentModel.DataAnnotations.ConcurrencyCheck]
         public bool EstDisponible { get; set; }
     }
 }

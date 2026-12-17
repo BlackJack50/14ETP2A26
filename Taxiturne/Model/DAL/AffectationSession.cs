@@ -34,6 +34,8 @@ namespace Taxiturne.Model.DAL
         {
             return _context.Courses
                 .Include(c => c.CategorieDemandee)
+                .Include(c => c.Client)
+                .Include(c => c.Chauffeur)
                 .FirstOrDefault(c => c.Id == id);
         }
 
