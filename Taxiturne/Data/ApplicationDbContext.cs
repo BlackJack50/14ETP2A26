@@ -19,6 +19,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<Client> Clients { get; set; }
     public DbSet<Course> Courses { get; set; }
 
+    public DbSet<GrilleStockee> Grilles { get; set; }
     public DbSet<EtatDate> Etats { get; set; }
 
     public override int SaveChanges()
@@ -40,6 +41,9 @@ public class ApplicationDbContext : DbContext
 
     public void SeedData()
     {
+        if (!Grilles.Any())
+            Grilles.Add(new GrilleStockee());
+
         foreach (var user in Users)
         {
             if (!user.Password.StartsWith(MotDePasse.Prefixe, StringComparison.Ordinal))

@@ -6,6 +6,8 @@
 
         Chauffeur? ObtenirChauffeur(int id);
 
+        GrilleTarifaire ChargerGrille();
+
         void Sauvegarder();
     }
 

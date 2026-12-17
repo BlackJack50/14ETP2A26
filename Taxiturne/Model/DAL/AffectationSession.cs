@@ -47,6 +47,13 @@ namespace Taxiturne.Model.DAL
                 .FirstOrDefault(c => c.Id == id);
         }
 
+        public GrilleTarifaire ChargerGrille()
+        {
+            var json = _context.Grilles.AsNoTracking().Single().Donnees;
+            return System.Text.Json.JsonSerializer.Deserialize<GrilleTarifaire>(json)
+                ?? throw new InvalidOperationException("Grille introuvable.");
+        }
+
         public void Sauvegarder()
         {
             _context.SaveChanges();
