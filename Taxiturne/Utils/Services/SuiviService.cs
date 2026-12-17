@@ -64,17 +64,26 @@ public sealed class SuiviService(IAffectationSessionFactory sessions, IJournal j
 
     private void EnregistrerMesure(IAffectationSession session, Course course, Facture facture)
     {
-        var initial = course.Statut;
-        if (initial == StatutCourse.EnRouteVersClient)
-            Transitions.Appliquer(course, StatutCourse.ClientABord);
-        var cible = facture.Mode == ModeTarif.Attente ? StatutCourse.ArretEnCours : StatutCourse.ClientABord;
-        if (course.Statut != cible)
-            Transitions.Appliquer(course, cible);
-
         course.FactureJson = JsonSerializer.Serialize(facture);
+        if (course.Statut == StatutCourse.EnRouteVersClient)
+        {
+            SauvegarderEtat(session, course, StatutCourse.ClientABord);
+            if (facture.Mode != ModeTarif.Attente)
+                return;
+        }
+
+        var cible = facture.Mode == ModeTarif.Attente ? StatutCourse.ArretEnCours : StatutCourse.ClientABord;
+        if (course.Statut == cible)
+            session.Sauvegarder();
+        else
+            SauvegarderEtat(session, course, cible);
+    }
+
+    private void SauvegarderEtat(IAffectationSession session, Course course, StatutCourse cible)
+    {
+        Transitions.Appliquer(course, cible);
         session.Sauvegarder();
-        if (initial != cible)
-            journal.Info($"Course {course.Id} → {cible}");
+        journal.Info($"Course {course.Id} → {cible}");
     }
 
     private void Changer(int id, StatutCourse cible)
@@ -83,8 +92,6 @@ public sealed class SuiviService(IAffectationSessionFactory sessions, IJournal j
         var course = session.ObtenirCourse(id) ?? throw new InvalidOperationException("Course introuvable.");
         if (cible is StatutCourse.Payee or StatutCourse.Terminee && course.FactureJson == null)
             throw new InvalidOperationException("Facture absente.");
-        Transitions.Appliquer(course, cible);
-        session.Sauvegarder();
-        journal.Info($"Course {id} → {cible}");
+        SauvegarderEtat(session, course, cible);
     }
 }
