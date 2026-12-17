@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 9.0.x
-      - run: dotnet build Taxiturne.sln -c Release
+      - run: dotnet build Taxiturne.sln -c Release -warnaserror
       - run: dotnet test Taxiturne.sln -c Release --no-build --collect:"XPlat Code Coverage" --results-directory TestResults
       - name: Couverture des lignes
         shell: pwsh
@@ -26,10 +26,10 @@ jobs:
           [xml]$xml = Get-Content $report.FullName -Raw
           $coverage = [double]$xml.coverage.'line-rate'
           "Couverture totale de Taxiturne : {0:P2}" -f $coverage >> $env:GITHUB_STEP_SUMMARY
-          $lines = $xml.SelectNodes('//class[contains(@name,"Taxiturne.Services.") or contains(@name,"Taxiturne.Model.")]/lines/line')
+          $lines = $xml.SelectNodes('//class[starts-with(@name,"Taxiturne.Services.") or (starts-with(@name,"Taxiturne.Model.") and not(contains(@name,".DAL.")))]/lines/line')
           if ($lines.Count) {
             $covered = @($lines | Where-Object { [int]$_.hits -gt 0 }).Count
-            "Services et modèle : {0:P2}" -f ($covered / $lines.Count) >> $env:GITHUB_STEP_SUMMARY
+            "Services et modèle hors accès aux données : {0:P2}" -f ($covered / $lines.Count) >> $env:GITHUB_STEP_SUMMARY
           }
       - uses: actions/upload-artifact@v4
         with:

@@ -14,6 +14,34 @@ public class FacturationTests
 
     private readonly Compteur _compteur = new(new Mesure(0, 0, 0, false));
 
+    [Theory]
+    [InlineData("Berline", 2, 205)]
+    [InlineData("Familiale", 4, 240)]
+    [InlineData("Adapté", 2, 205)]
+    [InlineData("Écologique", 2, 185)]
+    [InlineData("Luxe", 3, 325)]
+    public void UnKilometre_AucunSupplementALaLimite(string categorie, int inclus, int cents)
+    {
+        _course.CategorieDemandee.Nom = categorie;
+        _course.NombrePassagers = 4;
+        _course.NombreBagages = inclus;
+        _compteur.Avancer(new Mesure(100, 1000, 36, false), 20);
+        var lignes = Facturation.Calculer(_course, _compteur, _grille).Lignes;
+        Assert.Equal(cents / 100m, lignes[1].Montant);
+        Assert.Equal("Sous-total", lignes[3].Libelle);
+    }
+
+    [Fact]
+    public void RabaisDemiCent_ExactementAuMinimum_AucunAjustement()
+    {
+        _grille.PriseEnCharge = 8.50m;
+        _grille.Minimum = 8.07m;
+        _course.Client.Type = TypeClient.Membre;
+        var facture = Facturation.Calculer(_course, _compteur, _grille);
+        Assert.Equal(8.07m, facture.Total);
+        Assert.Equal(-0.43m, facture.Lignes[^1].Montant);
+    }
+
     [Fact]
     public void Sophie_Aeroport_RabaisSurSommeDesLignesArrondies()
     {

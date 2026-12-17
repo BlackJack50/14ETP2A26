@@ -35,6 +35,22 @@ public class SimulationTests
     }
 
     [Fact]
+    public async Task CoursePayee_RefuseUnNouveauCompteur()
+    {
+        _course.Statut = Payee;
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Simuler("0;0;0;0"));
+        _session.Verify(s => s.Sauvegarder(), Times.Never);
+    }
+
+    [Fact]
+    public void FactureAbsente_RefuseEncaissement()
+    {
+        _course.Statut = Terminee;
+        Assert.Throws<InvalidOperationException>(() => _service.Encaisser(1));
+        _session.Verify(s => s.Sauvegarder(), Times.Never);
+    }
+
+    [Fact]
     public async Task Antoine_SeptRejets_PaiementFigeEtChauffeurDisponibleAvantEncaissement()
     {
         _course.AnimalABord = true;
