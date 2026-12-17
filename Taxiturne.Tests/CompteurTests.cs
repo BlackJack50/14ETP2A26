@@ -58,6 +58,16 @@ public class CompteurTests
     }
 
     [Fact]
+    public void PremiereLigneImmobilisee_AfficheLeModeSansCreerDeFrais()
+    {
+        var compteur = new Compteur(new Mesure(0, 0, 0, true));
+        Assert.Equal(ModeTarif.Attente, compteur.Mode);
+        Assert.Empty(compteur.Attentes);
+        compteur.Avancer(new Mesure(10, 0, 0, true), 20);
+        Assert.Equal(10, Assert.Single(compteur.Attentes));
+    }
+
+    [Fact]
     public void SeuilExact_FactureLaDistanceEtRegroupeLesAttentesConsecutives()
     {
         var compteur = new Compteur(new Mesure(10, 30, 35, false));

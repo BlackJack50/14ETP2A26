@@ -15,8 +15,10 @@ public sealed class Compteur
     public ModeTarif Mode { get; private set; }
     public int Duree => DernierTemps - Debut;
 
-    public Compteur(Mesure depart)
+    public Compteur(Mesure depart, decimal seuil = 20)
     {
+        Mode = depart.EnArret ? ModeTarif.Attente
+            : depart.Vitesse < seuil ? ModeTarif.Temps : ModeTarif.Distance;
         Debut = depart.Temps;
         DernierTemps = Debut;
     }
@@ -31,7 +33,7 @@ public sealed class Compteur
         Metres += mesure.Metres;
         if (mesure.EnArret)
         {
-            if (Mode != ModeTarif.Attente)
+            if (Mode != ModeTarif.Attente || Attentes.Count == 0)
                 Attentes.Add(0);
             Attentes[^1] += secondes;
             Mode = ModeTarif.Attente;
