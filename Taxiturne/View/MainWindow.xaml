@@ -5,26 +5,28 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Taxiturne"
         mc:Ignorable="d"
-        Title="Taxiturne" Height="600" Width="900">
+        Title="Taxiturne" Height="760" Width="1220" MinWidth="1040" MinHeight="620" Language="fr-CA" WindowStartupLocation="CenterScreen">
 
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="0.2*"/>
+            <ColumnDefinition Width="180"/>
             <ColumnDefinition Width="0.8*"/>
         </Grid.ColumnDefinitions>
-        <StackPanel>
+        <StackPanel Background="#F1F5FA">
+            <Image Source="/Resources/taxiturne.png" Width="90" Margin="0,24,0,12"/>
+            <TextBlock Text="Taxiturne" HorizontalAlignment="Center" FontWeight="Bold" FontSize="22" Margin="0,0,0,20"/>
             <Button Content="Accueil"
                     Margin="10"
-                    Height="25"
+                    Height="38" Padding="6,3"
                     Command="{Binding NavigateToHomeViewCommand}"/>
             <Button Content="Se déconnecter"
                     Margin="10"
-                    Height="25"
+                    Height="38" Padding="6,3"
                     Command="{Binding DisconnectCommand}"
                     Visibility="{Binding UserSessionService.IsUserConnected, Converter={StaticResource BoolToVisibilityConverter}}"/>
             <Button Content="Se connecter"
                     Margin="10"
-                    Height="25"
+                    Height="38" Padding="6,3"
                     Command="{Binding NavigateToConnectUserViewCommand}"
                     Visibility="{Binding UserSessionService.IsUserDisconnected, Converter={StaticResource BoolToVisibilityConverter}}"/>
         </StackPanel>

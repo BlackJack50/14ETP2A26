@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Taxiturne.Model.Interfaces;
+using Taxiturne.Services;
 
 namespace Taxiturne.Model.DAL
 {
@@ -19,11 +20,13 @@ namespace Taxiturne.Model.DAL
         {
             using var context = _contextFactory.CreateDbContext();
 
-            return context.Users
+            var utilisateur = context.Users
                 .AsNoTracking()
                 .FirstOrDefault(user =>
-                    user.Username == username &&
-                    user.Password == password);
+                    user.Username == username);
+            return utilisateur != null && MotDePasse.Verifier(password, utilisateur.Password)
+                ? utilisateur
+                : null;
         }
     }
 }

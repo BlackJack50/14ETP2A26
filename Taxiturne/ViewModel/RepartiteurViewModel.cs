@@ -78,18 +78,34 @@ namespace Taxiturne.ViewModel
                 ? "Bienvenue chère personne inconnue!"
                 : $"Bienvenue {ConnectedUser.Prenom} ({ConnectedUser.Role})!";
 
+        private int _onglet;
+
+        public int Onglet
+        {
+            get => _onglet;
+            set
+            {
+                _onglet = value;
+                OnPropertyChanged();
+            }
+        }
+
+        public SuiviViewModel Suivi { get; }
+
         public ICommand AttribuerCommand { get; }
 
         public RepartiteurViewModel(
             IRepartitionService repartitionService,
             ICourseDAL courseDAL,
             IChauffeurDAL chauffeurDAL,
-            IUserSessionService userSessionService)
+            IUserSessionService userSessionService, SuiviViewModel suivi)
         {
             _repartitionService = repartitionService;
             _courseDAL = courseDAL;
             _chauffeurDAL = chauffeurDAL;
             _userSessionService = userSessionService;
+            Suivi = suivi;
+            Suivi.DisponibilitesModifiees += RafraichirListes;
 
             AttribuerCommand = new RelayCommand(
                 Attribuer,
@@ -114,13 +130,15 @@ namespace Taxiturne.ViewModel
 
             if (erreurs.Count == 0)
             {
+                Suivi.Recharger(SelectedCourse.Id);
                 RafraichirListes();
+                Onglet = 1;
             }
         }
 
         private bool CanAttribuer()
         {
-            return SelectedCourse != null &&
+            return Suivi.Libre && SelectedCourse != null &&
                    SelectedChauffer != null;
         }
 

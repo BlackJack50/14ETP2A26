@@ -21,8 +21,8 @@ namespace Taxiturne.Data
             var isabelle = NouveauChauffeur("Isabelle", "Fortin", "T-1003", berline, siegeEnfant: true, animaux: true);
             isabelle.EstDisponible = false;
 
-            var sophie = new Client { Prenom = "Sophie", Nom = "Caron", Telephone = "418 555-0101" };
-            var louise = new Client { Prenom = "Louise", Nom = "Bergeron", Telephone = "418 555-0102" };
+            var sophie = new Client { Type = TypeClient.Membre, Prenom = "Sophie", Nom = "Caron", Telephone = "418 555-0101" };
+            var louise = new Client { Type = TypeClient.TransportAdapte, Prenom = "Louise", Nom = "Bergeron", Telephone = "418 555-0102" };
             var martin = new Client { Prenom = "Martin", Nom = "Pelletier", Telephone = "418 555-0103" };
             var antoine = new Client { Prenom = "Antoine", Nom = "Girard", Telephone = "418 555-0104" };
             var emilie = new Client { Prenom = "Émilie", Nom = "Ouellet", Telephone = "418 555-0105" };
@@ -57,7 +57,7 @@ namespace Taxiturne.Data
                 },
                 new Course
                 {
-                    Client = emilie, AdresseDepart = "Marché du Vieux-Port", AdresseDestination = "Chute Montmorency",
+                    Client = emilie, HorsZone = true, AdresseDepart = "Marché du Vieux-Port", AdresseDestination = "Chute Montmorency",
                     DateHeurePriseEnCharge = aujourdhui.AddHours(14), NombrePassagers = 3, NombreBagages = 2,
                     CategorieDemandee = berline, SiegeEnfantRequis = true
                 },
@@ -65,7 +65,7 @@ namespace Taxiturne.Data
                 {
                     Client = sophie, AdresseDepart = "Aéroport Jean-Lesage", AdresseDestination = "Château Frontenac",
                     DateHeurePriseEnCharge = aujourdhui.AddHours(8), NombrePassagers = 2, NombreBagages = 2,
-                    CategorieDemandee = berline, Statut = StatutCourse.Affectee, Chauffeur = isabelle
+                    CategorieDemandee = berline, Statut = StatutCourse.Affectee, DepartAeroport = true, Chauffeur = isabelle
                 });
             context.SaveChanges();
         }

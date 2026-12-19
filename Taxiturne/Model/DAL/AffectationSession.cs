@@ -34,6 +34,8 @@ namespace Taxiturne.Model.DAL
         {
             return _context.Courses
                 .Include(c => c.CategorieDemandee)
+                .Include(c => c.Client)
+                .Include(c => c.Chauffeur)
                 .FirstOrDefault(c => c.Id == id);
         }
 
@@ -43,6 +45,13 @@ namespace Taxiturne.Model.DAL
                 .Include(c => c.Vehicule)
                 .ThenInclude(v => v.Categorie)
                 .FirstOrDefault(c => c.Id == id);
+        }
+
+        public GrilleTarifaire ChargerGrille()
+        {
+            var json = _context.Grilles.AsNoTracking().Single().Donnees;
+            return System.Text.Json.JsonSerializer.Deserialize<GrilleTarifaire>(json)
+                ?? throw new InvalidOperationException("Grille introuvable.");
         }
 
         public void Sauvegarder()

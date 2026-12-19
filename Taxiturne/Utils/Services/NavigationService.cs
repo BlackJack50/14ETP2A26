@@ -10,7 +10,7 @@ namespace Taxiturne.Utils.Services
 {
     public class NavigationService : BaseViewModel, INavigationService
     {
-        private BaseViewModel _currentView;
+        private BaseViewModel _currentView = null!;
         private Func<Type, BaseViewModel> _viewModelFactory;
 
         public BaseViewModel CurrentView

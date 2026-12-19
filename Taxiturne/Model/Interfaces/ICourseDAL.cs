@@ -4,6 +4,6 @@ namespace Taxiturne.Model.Interfaces
     {
         IReadOnlyList<Course> ObtenirCoursesDemandees();
 
-        void MettreAJour(Course course);
+        IReadOnlyList<Course> ObtenirSuivi();
     }
 }

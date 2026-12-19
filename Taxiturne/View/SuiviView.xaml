@@ -1,0 +1,145 @@
+<UserControl x:Class="Taxiturne.View.SuiviView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:Taxiturne.Utils.Converters">
+    <UserControl.Resources>
+        <converters:StatutConverter x:Key="Etat"/>
+        <BooleanToVisibilityConverter x:Key="Afficher"/>
+        <Style TargetType="TextBlock" x:Key="Titre">
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,12,0,8"/>
+        </Style>
+    </UserControl.Resources>
+    <Grid Margin="6,12,6,0">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="310"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                <Button DockPanel.Dock="Right" Command="{Binding Actualiser}" Content="Actualiser"/>
+                <TextBlock Text="Courses" VerticalAlignment="Center" FontSize="20" FontWeight="Bold"/>
+            </DockPanel>
+            <ListBox ItemsSource="{Binding Courses}" SelectedItem="{Binding Selection, Mode=TwoWay}"
+                     IsEnabled="{Binding Libre}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Margin="2,6">
+                            <TextBlock FontWeight="SemiBold" FontSize="15">
+                                <Run Text="{Binding Client.Prenom, Mode=OneWay}"/>
+                                <Run Text="{Binding Client.Nom, Mode=OneWay}"/>
+                            </TextBlock>
+                            <TextBlock Text="{Binding Statut, Converter={StaticResource Etat}}" Foreground="#145AB2"/>
+                            <TextBlock Text="{Binding AdresseDestination}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock FontSize="12" Foreground="#485B71">
+                                <Run Text="Chauffeur · "/>
+                                <Run Text="{Binding Chauffeur.Prenom, Mode=OneWay, FallbackValue=—}"/>
+                                <Run Text="{Binding Chauffeur.Nom, Mode=OneWay}"/>
+                            </TextBlock>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Margin="22,0,0,0">
+            <StackPanel Margin="0,0,12,16">
+                <TextBlock Text="{Binding Selection.Statut, Converter={StaticResource Etat}}"
+                           FontSize="22" Foreground="#124681" FontWeight="Bold"/>
+                <TextBlock TextWrapping="Wrap" Margin="0,6,0,10">
+                    <Run Text="{Binding Selection.AdresseDepart, Mode=OneWay}"/>
+                    <Run Text=" → "/>
+                    <Run Text="{Binding Selection.AdresseDestination, Mode=OneWay}"/>
+                </TextBlock>
+                <TextBlock Text="Utilisez l’onglet Affectation pour choisir un chauffeur."
+                           Margin="0,0,0,10" Visibility="{Binding Demande, Converter={StaticResource Afficher}}"/>
+                <WrapPanel>
+                    <Button Command="{Binding Partir}" Content="Partir vers le client" Margin="0,0,8,8"
+                            Visibility="{Binding PeutPartir, Converter={StaticResource Afficher}}"/>
+                    <Button Command="{Binding Demarrer}" Content="Client à bord · Choisir un CSV" Margin="0,0,8,8"
+                            Visibility="{Binding PeutDemarrer, Converter={StaticResource Afficher}}"/>
+                    <Button Command="{Binding Annuler}" Content="Annuler la course" Margin="0,0,8,8"
+                            Visibility="{Binding PeutAnnuler, Converter={StaticResource Afficher}}"/>
+                    <Button Command="{Binding Terminer}" Content="Terminer la course" Margin="0,0,8,8"
+                            Visibility="{Binding PeutTerminer, Converter={StaticResource Afficher}}"/>
+                    <Button Command="{Binding Encaisser}" Content="Encaisser" Margin="0,0,8,8"
+                            Visibility="{Binding PeutEncaisser, Converter={StaticResource Afficher}}"/>
+                </WrapPanel>
+                <TextBlock Text="{Binding Message}" Foreground="#AA2635" TextWrapping="Wrap"/>
+                <UniformGrid Columns="4" Background="#EDF5FE" Margin="0,8"
+                             Visibility="{Binding AfficheCompteur, Converter={StaticResource Afficher}}">
+                    <StackPanel Margin="9,14">
+                        <TextBlock Text="Mode" Foreground="#445D78"/>
+                        <TextBlock Text="{Binding Mesure.Mode}" FontSize="16" FontWeight="SemiBold"/>
+                    </StackPanel>
+                    <StackPanel Margin="9,14">
+                        <TextBlock Text="Distance" Foreground="#445D78"/>
+                        <TextBlock Text="{Binding Distance}" FontSize="16" FontWeight="SemiBold"/>
+                    </StackPanel>
+                    <StackPanel Margin="9,14">
+                        <TextBlock Text="Durée" Foreground="#445D78"/>
+                        <TextBlock Text="{Binding Duree}" FontSize="16" FontWeight="SemiBold"/>
+                    </StackPanel>
+                    <StackPanel Margin="9,14">
+                        <TextBlock Text="Montant" Foreground="#445D78"/>
+                        <TextBlock Text="{Binding Mesure.Total, StringFormat={}{0:F2} $}" FontSize="16" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </UniformGrid>
+                <Grid Margin="0,12,4,4" Visibility="{Binding AfficheGraphique, Converter={StaticResource Afficher}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="140"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="{Binding Graphique.Maximum, StringFormat={}{0:F0} $}" Margin="0,0,8,0"/>
+                    <TextBlock Text="0 $" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,8,0"/>
+                    <Border Grid.Column="1" BorderThickness="1,0,0,1" BorderBrush="#778899" Background="#F6F8FB">
+                        <Viewbox Stretch="Fill" Margin="0,3,3,0">
+                            <Canvas Width="400" Height="100">
+                                <Polyline Points="{Binding Graphique.Points}" Stroke="#007A70" StrokeThickness="2.3"/>
+                            </Canvas>
+                        </Viewbox>
+                    </Border>
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="0 s"/>
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="Durée de la course" HorizontalAlignment="Center"/>
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Graphique.Duree, StringFormat={}{0} s}"
+                               HorizontalAlignment="Right"/>
+                </Grid>
+                <StackPanel Visibility="{Binding AfficheFacture, Converter={StaticResource Afficher}}">
+                    <TextBlock Text="Facture détaillée" Style="{StaticResource Titre}"/>
+                    <ItemsControl ItemsSource="{Binding Mesure.Lignes}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,4">
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Montant, StringFormat={}{0:F2} $}"/>
+                                    <TextBlock Text="{Binding Libelle}" TextWrapping="Wrap"/>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Separator Margin="0,8"/>
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Mesure.Total, StringFormat={}{0:F2} $}"
+                                   FontWeight="Bold" FontSize="18"/>
+                        <TextBlock Text="Total, taxes incluses" FontWeight="Bold" FontSize="18"/>
+                    </DockPanel>
+                </StackPanel>
+                <TextBlock Text="Historique" Style="{StaticResource Titre}"/>
+                <ItemsControl ItemsSource="{Binding Selection.Historique}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel Margin="0,3">
+                                <TextBlock Width="180" Foreground="#465A70"
+                                           Text="{Binding Horodatage, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}"/>
+                                <TextBlock Text="{Binding Statut, Converter={StaticResource Etat}}"/>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

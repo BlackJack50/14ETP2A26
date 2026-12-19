@@ -28,6 +28,19 @@ namespace Taxiturne.Model
 
         public bool FauteuilRoulant { get; set; }
 
+        public bool DepartAeroport { get; set; }
+        public bool HorsZone { get; set; }
+
+        [System.ComponentModel.DataAnnotations.ConcurrencyCheck]
+        public string? FactureJson { get; set; }
+
+        [System.ComponentModel.DataAnnotations.Schema.NotMapped]
+        public Facture? Facture => FactureJson == null ? null
+            : System.Text.Json.JsonSerializer.Deserialize<Facture>(FactureJson);
+
+        public List<EtatDate> Historique { get; set; } = [];
+
+        [System.ComponentModel.DataAnnotations.ConcurrencyCheck]
         public StatutCourse Statut { get; set; }
 
         public int? ChauffeurId { get; set; }
